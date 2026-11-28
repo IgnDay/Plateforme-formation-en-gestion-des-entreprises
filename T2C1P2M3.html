@@ -1,0 +1,2343 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IgnDay - T2 L’État des soldes de gestion (ESG)</title>
+
+<style>
+*{box-sizing:border-box}
+
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+
+body{font-family:Arial,sans-serif;margin:0;background:#f4f6f9;color:#1e293b;padding-bottom:40px}
+
+/* EN-TÊTE */
+
+header{background:#2c3e50;color:white;text-align:center;box-shadow:0 2px 8px #0002}
+
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:55px;padding:10px 14px;background:linear-gradient(120deg,#0f172a,#0f766e)}
+
+.brand{display:flex;align-items:center;gap:7px;color:white;text-decoration:none;font-weight:bold;font-size:15px}
+
+.brand-logo{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;background:#00b894;font-size:15px}
+
+header h1{padding:12px 8px;margin:0;font-size:40px;line-height:1.4}
+
+header h1 p{margin:7px 0;font-size:40px;font-weight:bold;line-height:1.4}
+
+/* MENUS */
+
+.site-menu{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px}
+
+.site-menu>a{display:block;padding:5px 8px;border-radius:5px;color:white;text-decoration:none;cursor:pointer;font-size:12px}
+
+.site-menu>a:hover{background:#1D4ED8}
+
+.dropdown{position:relative;display:inline-block}
+
+.dropdown button{padding:5px 8px;background:transparent;color:white;border:none;cursor:pointer;font-size:12px;border-radius:5px}
+
+.dropdown button:hover{background:#1D4ED8}
+
+.dropdown-content{display:none;position:fixed;top:0;left:0;min-width:230px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:white;box-shadow:0 8px 25px rgba(0,0,0,.28);border-radius:7px;z-index:99999;padding:6px}
+
+.dropdown-content a{display:block;padding:9px 12px;color:#1e293b;text-decoration:none;text-align:left;font-size:13px;border-radius:5px;line-height:1.4;white-space:normal}
+
+.dropdown-content a:hover{background:#0f766e;color:white}
+
+/* NAVIGATION DES SECTIONS */
+
+nav{background:#34495e;padding:7px 10px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;text-align:center}
+
+nav button{margin:0;padding:10px 17px;border:0;background:#00b894;color:white;cursor:pointer;border-radius:5px;font-size:19px;font-weight:bold;transition:.25s;line-height:1.2;white-space:nowrap}
+
+nav button:hover{background:#019875;transform:translateY(-1px)}
+
+.btnActive{background:#0984e3!important;transform:scale(1.03);box-shadow:0 2px 7px #0003}
+
+/* MASQUER HEADER ET NAV EN SECTION */
+
+body.section-open>header,
+body.section-open>nav{display:none!important}
+
+/* SECTIONS */
+
+section{display:none;padding:25px;margin:15px}
+
+section.active{display:block}
+
+.animationSection{animation:apparition .4s ease;background:white;border-left:6px solid #00b894;border-radius:9px;box-shadow:0 4px 12px #0002}
+
+@keyframes apparition{from{opacity:0}to{opacity:1}}
+
+body.section-open>section.active{margin:0;padding:4px 25px 25px}
+
+body.section-open>section.active>h2,
+body.section-open>section.active>.definition-title{margin-top:0}
+
+/* CONTENU */
+
+h2{color:#2c3e50;margin-top:0}
+
+h3{color:#00b894}
+
+p,li{line-height:1.7}
+
+table{width:100%;border-collapse:collapse;background:white;margin-top:18px;table-layout:fixed}
+
+td,th{border:1px solid #ccc;padding:9px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+
+th{background:#dfe6e9;text-align:center}
+
+tr:hover td{background:#f1f7ff}
+
+.titre{text-align:center;font-size:23px;font-weight:bold}
+.bold{font-weight:bold}
+.center{text-align:center}
+.right{text-align:right}
+.header{background:#dfe6e9}
+
+/* TABLEAUX ESG */
+
+.esg-title{background:#d1fae5;font-weight:bold;text-align:center}
+
+.tfr-table th{background:#dfe6e9;font-weight:bold}
+
+.tfr-table .total td{background:#e8fff7;font-weight:bold}
+
+.tfr-table .resultat td{background:#dbeafe;font-weight:bold}
+
+.justification{color:#475569;font-size:13px}
+
+.table-note{font-size:14px;color:#475569;margin-top:10px;font-weight:normal}
+
+/* QCU */
+
+.q{background:#f8fafc;padding:13px;margin:13px 0;border-radius:7px;border:1px solid #e2e8f0}
+
+.q p{font-weight:bold;margin-top:0}
+
+.q label{display:inline-block;margin:3px 0;line-height:1.5}
+
+.q input{cursor:pointer}
+
+#quizForm button{margin:4px;padding:8px 14px;border:0;background:#00b894;color:white;cursor:pointer;border-radius:5px;font-size:13px;font-weight:bold;transition:.25s}
+
+#quizForm button:hover{background:#019875;transform:translateY(-1px)}
+
+#resultat{padding:8px 0;color:#0f766e;font-weight:bold}
+
+/* MISE EN VALEUR */
+
+.highlight{background:#e8fff7;border-left:5px solid #00b894;padding:13px;margin-top:13px;border-radius:7px}
+
+.info{background:#fff4d6;border-left:6px solid #f1c40f;padding:13px;margin:13px 0;border-radius:7px}
+
+.example{background:#f1f5f9;border-left:5px solid #3498db;padding:13px;margin:13px 0;border-radius:7px}
+
+.etapes{background:#f0fff4;padding:13px;border-radius:7px;margin:13px 0}
+
+.etapes li{margin:7px 0}
+
+.formule{background:#e0f2fe;border:2px solid #3498db;padding:13px;margin:13px 0;border-radius:8px;text-align:center;font-weight:bold;font-size:17px}
+
+.category{padding:12px;margin:12px 0;border-radius:8px;border:1px solid #ddd;font-weight:normal}
+
+.category h3{margin-top:0}
+
+.exploitation{background:#e0f2fe}
+.financier{background:#fef3c7}
+.exceptionnel{background:#fce7f3}
+
+.definition-title{background:linear-gradient(120deg,#0f766e,#14b8a6);color:white;padding:12px 15px;border-radius:7px;text-align:center;font-size:21px;font-weight:bold;margin:12px 0}
+
+.definition-box{background:#fffaf2;border:2px solid #e6a23c;border-radius:8px;padding:15px;margin:12px 0;font-weight:bold}
+
+.definition-box .example,
+.definition-box .info,
+.definition-box .etapes,
+.definition-box .formule{font-weight:normal}
+
+.definition-box .formule{font-weight:bold}
+
+/* BARRE DES DIAPOSITIVES DANS LE PIED DE PAGE */
+
+.slide-navigation{display:none;position:static;width:auto;height:auto;min-height:0;z-index:auto;align-items:center;justify-content:center;gap:5px;padding:0;background:transparent;color:white;border:0;font-size:10px;flex-shrink:0}
+
+.slide-navigation button{border:0;border-radius:3px;padding:4px 7px;background:#00b894;color:white;font-size:10px;font-weight:bold;line-height:1.2;cursor:pointer;white-space:nowrap}
+
+.slide-navigation button:hover:not(:disabled){background:#0984e3}
+
+.slide-navigation button:disabled{opacity:.4;cursor:not-allowed}
+
+.slide-counter{font-size:10px;font-weight:bold;white-space:nowrap;text-align:center}
+
+/* CONTENU DES DIAPOSITIVES */
+
+.content-slide{display:none;width:100%;min-height:100px;padding:2px 0 8px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+
+.content-slide.active-slide{display:block}
+
+.slide-inner{width:100%;max-width:100%;transform:none;zoom:1!important}
+
+.slide-measure{position:fixed!important;left:-100000px!important;top:0!important;display:block!important;width:1000px;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;visibility:hidden!important;pointer-events:none!important;z-index:-1!important}
+
+body.slides-mode{padding-bottom:48px}
+
+body.slides-mode>section.active{display:block;margin:0;padding:4px 25px 8px;border-radius:0;box-shadow:none;border-left:0;min-height:calc(100vh - 48px);animation:none;overflow-x:hidden;overflow-y:auto}
+
+body.slides-mode .slide-navigation{display:flex}
+
+/* CENTRAGE DES TITRES */
+
+body.slides-mode .definition-title{display:block;width:100%;margin:8px auto;padding:12px;text-align:center!important;font-size:19px}
+
+/* TITRE PRINCIPAL SUR UNE DIAPOSITIVE INDÉPENDANTE */
+
+body.slides-mode .title-only-slide{display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:calc(100vh - 100px)}
+
+body.slides-mode .title-only-slide.active-slide{display:flex}
+
+body.slides-mode .title-only-slide .definition-title{display:block;width:100%;max-width:100%;margin:0 auto;text-align:center!important}
+
+/* FORMAT DES AUTRES CONTENUS */
+
+body.slides-mode h3{margin-top:8px;margin-bottom:6px}
+
+body.slides-mode p,
+body.slides-mode li{line-height:1.45;margin-top:5px;margin-bottom:5px}
+
+body.slides-mode ul,
+body.slides-mode ol{margin-top:5px;margin-bottom:5px}
+
+body.slides-mode .definition-box{margin:6px 0;padding:10px}
+
+body.slides-mode .highlight,
+body.slides-mode .info,
+body.slides-mode .example,
+body.slides-mode .etapes{margin:6px 0;padding:9px}
+
+body.slides-mode .category{margin:6px 0;padding:9px}
+
+body.slides-mode .formule{margin:6px 0;padding:8px}
+
+body.slides-mode .q{margin:5px 0;padding:8px 10px}
+
+body.slides-mode .q p{margin:0 0 4px}
+
+body.slides-mode .q label{margin:1px 0;line-height:1.35}
+
+body.slides-mode #quizForm button{margin:3px;padding:6px 11px}
+
+body.slides-mode #resultat{margin:4px 0;padding:4px 0}
+
+body.slides-mode table{margin-top:8px}
+
+body.slides-mode td,
+body.slides-mode th{padding:6px 9px}
+
+/* PIED DE PAGE */
+
+footer{position:fixed;bottom:0;left:0;width:100%;min-height:38px;height:auto;z-index:2000;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;padding:4px 10px;margin:0;background:#2c3e50;color:white;border:1px solid #1e293b;box-shadow:none;font-size:11px;line-height:1.2}
+
+footer a{color:#00ffcc;text-decoration:none}
+
+footer>span{white-space:nowrap}
+
+.footer-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-left:auto}
+
+.btnFooter{display:none;margin:0;padding:4px 9px;border:none;border-radius:4px;color:white;font-size:11px;line-height:1.2;font-weight:bold;cursor:pointer;white-space:nowrap;transition:.2s}
+
+.btnPrecedent{background:#475569}
+.btnSuivant{background:#0f766e}
+.btnRetourMenu{background:#0984e3}
+.btnFooter.visible{display:block}
+
+.btnFooter:hover:not(:disabled){background:#00b894;transform:translateY(-1px)}
+
+.btnFooter:disabled{background:#64748b;opacity:.45;cursor:not-allowed;transform:none}
+
+/* RESPONSIVE */
+
+@media(max-width:760px){
+
+    body{padding-bottom:48px}
+
+    .brandbar{justify-content:center;padding:4px 6px;gap:5px}
+
+    .brand{font-size:14px}
+
+    .brand-logo{width:27px;height:27px;font-size:13px}
+
+    .site-menu{width:100%;gap:2px}
+
+    .site-menu>a{padding:5px 6px;font-size:11px}
+
+    .dropdown button{padding:5px 6px;font-size:11px}
+
+    .dropdown-content{min-width:220px}
+
+    header h1{padding:5px 6px;line-height:1.3}
+
+    header h1 p{font-size:16px;line-height:1.3;margin:3px 0}
+
+    section{padding:16px;margin:10px}
+
+    body.section-open>section.active{margin:0;padding:4px 15px 18px}
+
+    nav{padding:6px 5px;gap:5px}
+
+    nav button{padding:6px 9px;font-size:12px}
+
+    #quizForm button{padding:7px 11px;font-size:12px}
+
+    .definition-title{font-size:18px;padding:11px}
+
+    .definition-box{padding:12px}
+
+    .formule{font-size:15px}
+
+    .justification{font-size:11px}
+
+    td,th{padding:7px;font-size:12px}
+
+    .q{padding:10px;margin:10px 0}
+
+    .q label{font-size:13px}
+
+    footer{min-height:38px;height:auto;flex-wrap:wrap;justify-content:center;gap:4px;padding:4px 5px;font-size:9px}
+
+    footer>span{display:none}
+
+    .footer-actions{width:auto;justify-content:center;gap:3px;margin-left:0}
+
+    .btnFooter{padding:4px 6px;font-size:9px}
+
+    .slide-navigation{gap:3px;padding:0}
+
+    .slide-navigation button{font-size:9px;padding:4px 5px}
+
+    .slide-counter{font-size:9px}
+
+    body.slides-mode>section.active{padding:4px 15px 8px;min-height:calc(100vh - 48px)}
+
+    body.slides-mode .definition-title{width:100%;margin:8px auto;text-align:center!important}
+
+    body.slides-mode .title-only-slide{min-height:calc(100vh - 100px);align-items:center;justify-content:center;text-align:center}
+
+    body.slides-mode .title-only-slide.active-slide{display:flex}
+
+    body.slides-mode .title-only-slide .definition-title{width:100%;margin:0 auto;text-align:center!important}
+}
+
+@media(max-width:420px){
+
+    .definition-title{font-size:16px}
+
+    header h1 p{font-size:14px}
+
+    .brandbar{padding:3px 5px}
+
+    .site-menu>a,
+    .dropdown button{font-size:10px;padding:4px 5px}
+
+    section{padding:12px;margin:8px}
+
+    body.section-open>section.active{margin:0;padding:4px 12px 14px}
+
+    td,th{font-size:11px;padding:6px 3px}
+
+    .titre{font-size:18px}
+
+    nav button{padding:6px 7px;font-size:11px}
+
+    .q label{font-size:12px}
+
+    footer{padding:4px 3px;gap:3px}
+
+    .btnFooter{font-size:8px;padding:4px 4px}
+
+    .footer-actions{gap:2px}
+
+    .slide-navigation{gap:2px}
+
+    .slide-navigation button{font-size:8px;padding:4px 3px}
+
+    .slide-counter{font-size:8px}
+}
+
+/* MODE DATASHOW */
+
+@media screen and (min-width:1200px) and (min-height:650px){
+
+    body{font-size:18px;line-height:1.6;padding-bottom:40px}
+
+    .brandbar{padding:5px 18px}
+    .brand{font-size:17px}
+
+    .brand-logo{width:32px;height:32px;font-size:15px}
+
+    header h1{padding:6px 8px}
+    header h1 p{font-size:21px}
+
+    .site-menu>a,
+    .dropdown button{font-size:13px;padding:6px 9px}
+
+    .dropdown-content{min-width:270px}
+
+    .dropdown-content a{font-size:15px;padding:11px 14px}
+
+    nav{padding:8px 12px;gap:9px}
+
+    nav button{padding:9px 16px;font-size:18px;border-radius:6px}
+
+    #quizForm button{padding:10px 16px;font-size:15px}
+
+    section{padding:30px 35px;margin:18px 22px}
+
+    body.section-open>section.active{margin:0;padding:4px 35px 30px}
+
+    h2{font-size:27px;margin-bottom:18px}
+
+    h3{font-size:21px;margin-top:20px}
+
+    p,li{font-size:18px;line-height:1.7}
+
+    .definition-title{font-size:23px;padding:14px}
+
+    .definition-box{padding:17px}
+
+    .highlight,.info,.example,.etapes{padding:18px 22px}
+
+    .formule{padding:18px;font-size:21px}
+
+    td,th{padding:14px 17px;font-size:17px;line-height:1.5}
+
+    .table-note{font-size:16px}
+
+    .q{padding:15px;margin:15px 0}
+
+    .q label{font-size:17px}
+
+    footer{min-height:38px;height:auto;font-size:11px}
+
+    .btnFooter{padding:4px 9px;font-size:11px}
+
+    body.slides-mode .definition-title{font-size:21px;padding:9px 12px;text-align:center!important}
+
+    body.slides-mode .title-only-slide{align-items:center;justify-content:center;text-align:center}
+
+    body.slides-mode .title-only-slide.active-slide{display:flex}
+
+    body.slides-mode .title-only-slide .definition-title{width:100%;margin:0 auto;text-align:center!important}
+
+    body.slides-mode p,
+    body.slides-mode li{font-size:18px;line-height:1.45}
+}
+
+/* GRAND ÉCRAN */
+
+@media screen and (min-width:1600px){
+
+    body{font-size:19px;padding-bottom:40px}
+
+    header h1{padding:6px 8px}
+    header h1 p{font-size:22px}
+
+    section{max-width:1750px;margin:22px auto;padding:35px 45px}
+
+    body.section-open>section.active{margin:0 auto;padding:4px 45px 35px}
+
+    h2{font-size:30px}
+    h3{font-size:24px}
+
+    p,li{font-size:20px}
+
+    td,th{font-size:19px;padding:17px 20px}
+
+    nav button{font-size:19px;padding:10px 18px}
+
+    #quizForm button{font-size:16px;padding:11px 17px}
+
+    .definition-title{font-size:25px;padding:15px}
+
+    footer{min-height:38px;height:auto}
+
+    body.slides-mode p,
+    body.slides-mode li{font-size:19px;line-height:1.45}
+
+    body.slides-mode .definition-title{text-align:center!important}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="brandbar">
+
+        <a class="brand" href="index.html">
+            <span class="brand-logo">IF</span>
+            <span>IgnDay</span>
+        </a>
+
+        <div class="site-menu">
+
+            <a href="index.html">Accueil</a>
+
+            <div class="dropdown">
+                <button type="button" onclick="toggleDropdown(this)" aria-expanded="false">
+                    M3 - Analyse financière ▼
+                </button>
+
+                <div class="dropdown-content">
+                    <a href="P1M3.html">P1 – Les concepts de base et la démarche de l’analyse financière</a>
+                    <a href="P2M3.html">P2 – L’analyse de l’activité et de la rentabilité</a>
+                    <a href="P3M3.html">P3 – L’analyse des équilibres financiers</a>
+                    <a href="P4M3.html">P4 – L’analyse des flux de trésorerie</a>
+                    <a href="P5M3.html">P5 – L’analyse par les ratios</a>
+                </div>
+            </div>
+
+            <div class="dropdown">
+                <button type="button" onclick="toggleDropdown(this)" aria-expanded="false">
+                    P2 – Analyse de l’activité et de la rentabilité ▼
+                </button>
+
+                <div class="dropdown-content">
+                    <a href="C1P2M3.html">T - Résumés des thèmes</a>
+                    <a href="C2P2M3.html">F - Formulaires interactifs</a>
+                    <a href="C3P2M3.html">E - Exercices corrigés</a>
+                </div>
+            </div>
+
+            <div class="dropdown">
+                <button type="button" onclick="toggleDropdown(this)" aria-expanded="false">
+                    T - Résumés des thèmes ▼
+                </button>
+
+                <div class="dropdown-content">
+                    <a href="T1C1P2M3.html">T1 – Le compte de produits et de charges (CPC)</a>
+                    <a href="T2C1P2M3.html">T2 – L’État des soldes de gestion (ESG)</a>
+                    <a href="T3C1P2M3.html">T3 – Les retraitements du CPC</a>
+                </div>
+            </div>
+
+            <a href="C1P2M3.html">⬅ Retour</a>
+
+        </div>
+    </div>
+
+    <h1>
+        <p>M3 - Analyse financière &gt; P2 - Analyse de l’activité et de la rentabilité</p>
+        <p>Thème 2 - L’État des soldes de gestion (ESG)</p>
+    </h1>
+
+</header>
+
+<!-- NAVIGATION DES SECTIONS -->
+
+<nav>
+    <button onclick="showSection('introduction',this)">1- Définition et composantes de l’État des Soldes de Gestion (ESG)</button>
+    <button onclick="showSection('tfr',this)">2- Le Tableau de Formation des Résultats (TFR)</button>
+    <button onclick="showSection('caf',this)">3- Le Tableau de la Capacité d’Autofinancement (CAF) et de l’Autofinancement</button>
+    <button onclick="showSection('evaluation',this)">Évaluation QCU</button>
+</nav>
+
+<!-- SECTION 1 -->
+
+<section id="introduction">
+
+    <h2 class="definition-title">1- Définition et composantes de l’État des Soldes de Gestion (ESG)</h2>
+
+    <h2>A. Définition</h2>
+
+    <div class="definition-box">
+        <p>
+            L’État des Soldes de Gestion (ESG) est un état de synthèse qui décrit
+            la formation du résultat net et celle de l’autofinancement.
+        </p>
+
+        <p>
+            Il permet de mieux comprendre les différentes étapes de formation
+            du résultat de l’entreprise.
+        </p>
+    </div>
+
+    <div class="highlight">
+        <strong>Objectif principal :</strong>
+        <p>
+            Mettre en évidence des résultats intermédiaires et donner davantage
+            d’explications sur la formation du résultat de l’entreprise.
+        </p>
+    </div>
+
+    <h2>B. Composition de l’ESG</h2>
+
+    <div class="definition-box">
+
+        <p>L’ESG se compose de deux tableaux :</p>
+
+        <div class="category exploitation">
+            <h3>1. Tableau de Formation des Résultats « TFR »</h3>
+            <p>
+                Il permet de calculer plusieurs soldes intermédiaires de gestion
+                à partir des produits et des charges de l’entreprise.
+            </p>
+        </div>
+
+        <div class="category financier">
+            <h3>2. Tableau de Capacité d’Autofinancement « CAF » - Autofinancement</h3>
+            <p>
+                Il permet de déterminer les ressources monétaires potentielles
+                générées par l’activité de l’entreprise et la part conservée
+                pour assurer son financement.
+            </p>
+        </div>
+
+    </div>
+
+    <h2>C. Présentation de l’ESG</h2>
+
+    <table>
+        <tr>
+            <th colspan="2" class="esg-title">ÉTAT DES SOLDES DE GESTION (ESG)</th>
+        </tr>
+        <tr>
+            <td style="width:35%;background:#dbeafe;font-weight:bold">Premier tableau</td>
+            <td>
+                <strong>Tableau de Formation des Résultats (TFR)</strong>
+                <br>Calcul des soldes intermédiaires de gestion :
+                <ul>
+                    <li>Marge brute.</li>
+                    <li>Production de l’exercice.</li>
+                    <li>Consommation de l’exercice.</li>
+                    <li>Valeur ajoutée.</li>
+                    <li>Excédent brut d’exploitation ou Insuffisance brute d’exploitation.</li>
+                    <li>Résultat d’exploitation.</li>
+                    <li>Résultat financier.</li>
+                    <li>Résultat courant.</li>
+                    <li>Résultat non courant.</li>
+                    <li>Résultat net.</li>
+                </ul>
+            </td>
+        </tr>
+        <tr>
+            <td style="background:#d1fae5;font-weight:bold">Deuxième tableau</td>
+            <td>
+                <strong>Tableau CAF - Autofinancement</strong>
+                <ul>
+                    <li>Calcul de la capacité d’autofinancement.</li>
+                    <li>Déduction des bénéfices distribués.</li>
+                    <li>Détermination de l’autofinancement.</li>
+                </ul>
+            </td>
+        </tr>
+    </table>
+
+</section>
+
+<!-- SECTION 2 : TFR -->
+
+<section id="tfr">
+
+    <h2 class="definition-title">2- Le Tableau de Formation des Résultats (TFR)</h2>
+
+    <div class="definition-box">
+        <p>
+            Le Tableau de Formation des Résultats permet de calculer plusieurs
+            soldes intermédiaires de gestion afin d’analyser l’activité
+            et la rentabilité de l’entreprise.
+        </p>
+    </div>
+
+    <h2>A. La marge brute « MB »</h2>
+
+    <div class="definition-box">
+        <p>
+            La marge brute est calculée uniquement dans les entreprises
+            de négoce. Elle représente la différence entre les ventes
+            de marchandises et le coût d’achat des marchandises revendues.
+        </p>
+    </div>
+
+    <div class="formule">
+        Marge brute = Ventes nettes de marchandises − Achats revendus de marchandises
+    </div>
+
+    <div class="formule">
+        Ventes nettes = Ventes − RRR accordés
+    </div>
+
+    <div class="formule">
+        Achats revendus = (Achats − RRR obtenus) − Variation de stock = SI + (Achats − RRR obtenus) − SF
+    </div>
+
+    <div class="formule">
+        Variation de stock = SF − SI
+    </div>
+
+    <div class="example">
+        <strong>Exemple :</strong>
+        <ul>
+            <li>
+                Ventes de marchandises : 900 000 // RRR accordés : 50 000 // Achats de marchandises : 300 000 //
+                Stock initial : 80 000 // Stock final : 100 000 // RRR obtenus : 50 000.
+            </li>
+        </ul>
+        <p>
+            <strong>Marge brute = (900 000 − 50 000) − (80 000 + 300 000 − 100 000 − 50 000) = 850 000 − 230 000 = 620 000</strong>
+        </p>
+    </div>
+
+    <h2>B. La production de l’exercice</h2>
+
+    <div class="definition-box">
+        <p>
+            La production est un indicateur de l’activité des entreprises
+            industrielles ou de prestations de services.
+        </p>
+    </div>
+
+    <div class="formule">
+        Production de l’exercice = Ventes nettes de biens et services produits + Variation des stocks de produits + Immobilisations produites par l’entreprise pour elle-même
+    </div>
+
+    <div class="formule">
+        Ventes nettes de biens et services produits = Ventes de biens et services produits − RRR accordés
+    </div>
+
+    <div class="formule">
+        Variation des stocks de produits = SF − SI
+    </div>
+
+    <div class="example">
+        <strong>Exemple :</strong>
+        <ul>
+            <li>Ventes de biens et services produits : 800 000 // Stock initial : 60 000 // Stock final : 50 000 // Immobilisations produites : 200 000.</li>
+        </ul>
+        <p>
+            <strong>Production = 800 000 + (50 000 − 60 000) + 200 000 = 990 000</strong>
+        </p>
+    </div>
+
+    <h2>C. La consommation de l’exercice</h2>
+
+    <div class="definition-box">
+        <p>
+            C’est un indicateur de consommation de matières, de fournitures
+            et de services ainsi que des autres charges externes engagés
+            pour les besoins de l’activité de l’entreprise.
+        </p>
+    </div>
+
+    <div class="formule">
+        Consommation de l’exercice = Achats consommés nets de matières et fournitures + Autres charges externes nettes
+    </div>
+
+    <div class="formule">
+        Achats consommés nets de matières et fournitures = Achats consommés de matières et fournitures − RRR obtenus
+    </div>
+
+    <div class="formule">
+        Autres charges externes nettes = Autres charges externes − RRR obtenus
+    </div>
+
+    <div class="example">
+        <strong>Exemple :</strong>
+        <ul>
+            <li>Achats consommés de matières et fournitures : 300 000 // RRR obtenus sur achats consommés : 20 000 // Autres charges externes : 150 000 // RRR obtenus sur autres charges externes : 5 000.</li>
+        </ul>
+        <p>
+            <strong>Consommation de l’exercice = (300 000 − 20 000) + (150 000 − 5 000) = 425 000</strong>
+        </p>
+    </div>
+
+    <h2>D. La valeur ajoutée « VA »</h2>
+
+    <div class="definition-box">
+        <p>
+            La valeur ajoutée indique le volume de richesse nette créée
+            par l’entreprise, au cours d’un exercice donné, grâce à son activité.
+        </p>
+    </div>
+
+    <div class="formule">
+        VA = Marge brute + Production de l’exercice − Consommation de l’exercice
+    </div>
+
+    <h2>E. L’Excédent Brut d’Exploitation « EBE » ou l’Insuffisance Brute d’Exploitation « IBE »</h2>
+
+    <div class="definition-box">
+        <p>
+            L’EBE est un indicateur de la profitabilité économique brute
+            dégagée par l’entreprise, indépendamment de ses opérations
+            d’investissement et de financement.
+        </p>
+
+        <p>
+            Il renseigne sur l’aptitude de l’entreprise à vendre avec profit
+            ses produits et ses services.
+        </p>
+    </div>
+
+    <div class="formule">
+        EBE ou IBE = VA + Subventions d’exploitation − Impôts et taxes − Charges de personnel
+    </div>
+
+    <div class="info">
+        <ul>
+            <li>Si le résultat est positif : Excédent Brut d’Exploitation (EBE).</li>
+            <li>Si le résultat est négatif : Insuffisance Brute d’Exploitation (IBE).</li>
+        </ul>
+    </div>
+
+    <h2>F. Le résultat d’exploitation « RE »</h2>
+
+    <div class="definition-box">
+        <p>
+            Ce solde intègre des éléments négligés par l’EBE et pourtant
+            assez proches de l’exploitation, notamment les amortissements
+            et les provisions.
+        </p>
+
+        <p>
+            Ainsi, le résultat d’exploitation prend en compte la politique
+            d’investissement (amortissements) et le risque d’exploitation
+            (provisions pour dépréciation et risques et charges).
+        </p>
+    </div>
+
+    <div class="formule">
+        RE = EBE + Autres produits d’exploitation − Autres charges d’exploitation + Reprises et transferts de charges − Dotations d’exploitation
+    </div>
+
+    <h2>G. Le résultat financier « RF »</h2>
+
+    <div class="definition-box">
+        <p>
+            C’est le solde découlant des produits et charges relatifs
+            aux décisions financières de l’entreprise.
+        </p>
+    </div>
+
+    <div class="formule">
+        RF = Produits financiers − Charges financières
+    </div>
+
+    <h2>H. Le résultat courant « RC »</h2>
+
+    <div class="definition-box">
+        <p>
+            C’est un indicateur du profit courant dégagé par l’entreprise
+            dans le cadre de ses opérations d’exploitation et financières.
+        </p>
+    </div>
+
+    <div class="formule">
+        RC = Résultat d’exploitation + Résultat financier
+    </div>
+
+    <h2>I. Le résultat non courant « RNC »</h2>
+
+    <div class="definition-box">
+        <p>
+            Il résulte des opérations réalisées à titre exceptionnel
+            pour l’entreprise.
+        </p>
+
+        <div class="formule">
+            RNC = Produits non courants − Charges non courantes
+        </div>
+    </div>
+
+    <h2>J. Le résultat net « RN »</h2>
+
+    <div class="definition-box">
+        <p>
+            C’est le solde de tous les produits et de toutes les charges
+            générés au cours de l’exercice, après calcul de l’impôt
+            sur les bénéfices.
+        </p>
+
+        <p>
+            C’est le montant qui est inscrit au bilan avant répartition,
+            dans la rubrique des capitaux propres. Il participe,
+            en l’absence de distribution, au renforcement des ressources propres.
+        </p>
+    </div>
+
+    <div class="formule">
+        RN = Résultat courant + Résultat non courant − Impôts sur les résultats
+    </div>
+
+    <h3>Tableau récapitulatif des soldes intermédiaires</h3>
+
+    <table>
+        <tr>
+            <th style="width:32%">Soldes</th>
+            <th>Formules</th>
+        </tr>
+        <tr>
+            <td><strong>I. Marge brute</strong></td>
+            <td>Ventes de marchandises − Achats revendus de marchandises</td>
+        </tr>
+        <tr>
+            <td><strong>II. Production</strong></td>
+            <td>Ventes de biens et services produits + Variation des stocks de produits + Immobilisations produites</td>
+        </tr>
+        <tr>
+            <td><strong>III. Consommation</strong></td>
+            <td>Achats consommés + Autres charges externes</td>
+        </tr>
+        <tr>
+            <td><strong>IV. Valeur ajoutée</strong></td>
+            <td>I + II − III</td>
+        </tr>
+        <tr>
+            <td><strong>V. EBE ou IBE</strong></td>
+            <td>IV + Subventions d’exploitation − Impôts et taxes − Charges de personnel</td>
+        </tr>
+        <tr>
+            <td><strong>VI. Résultat d’exploitation</strong></td>
+            <td>V + K − L + M − N</td>
+        </tr>
+        <tr>
+            <td><strong>VII. Résultat financier</strong></td>
+            <td>Produits financiers − Charges financières</td>
+        </tr>
+        <tr>
+            <td><strong>VIII. Résultat courant</strong></td>
+            <td>VI + VII</td>
+        </tr>
+        <tr>
+            <td><strong>IX. Résultat non courant</strong></td>
+            <td>Produits non courants − Charges non courantes</td>
+        </tr>
+        <tr>
+            <td><strong>X. Résultat net</strong></td>
+            <td>VIII + IX − Impôts sur les résultats</td>
+        </tr>
+    </table>
+
+</section>
+
+<!-- SECTION 3 : CAF -->
+
+<section id="caf">
+
+    <h2 class="definition-title">3- Le Tableau de la Capacité d’Autofinancement (CAF) et de l’Autofinancement</h2>
+
+    <h2>A. Les besoins de financement de l’entreprise</h2>
+
+    <div class="definition-box">
+        <p>
+            Pour assurer son financement, l’entreprise a besoin de ressources monétaires.
+        </p>
+
+        <p>
+            Le financement assuré par les ressources internes est appelé
+            <strong>autofinancement.</strong>
+        </p>
+    </div>
+
+    <div class="highlight">
+        <strong>Distinction importante :</strong>
+        <ul>
+            <li><strong>CAF :</strong> ressources monétaires potentielles générées par l’activité de l’entreprise.</li>
+            <li><strong>Autofinancement :</strong> partie de la CAF conservée par l’entreprise après distribution des bénéfices.</li>
+        </ul>
+    </div>
+
+    <h2>B. Signification de la capacité d’autofinancement (CAF)</h2>
+
+    <div class="definition-box">
+        <p>
+            La capacité d’autofinancement (CAF) reflète la trésorerie potentielle
+            dégagée par l’activité de l’entreprise au cours d’un exercice donné.
+        </p>
+
+        <p>
+            Elle est égale à la différence entre les produits encaissables
+            et les charges décaissables liés à l’activité de l’entreprise.
+        </p>
+    </div>
+
+    <div class="formule">
+        CAF = Produits encaissables − Charges décaissables
+    </div>
+
+    <div class="info">
+        <strong>Attention :</strong>
+        <p>
+            La CAF représente une trésorerie potentielle et non la trésorerie
+            réellement disponible sur le compte bancaire de l’entreprise.
+        </p>
+    </div>
+
+    <h2>C. Calcul de la CAF et de l’autofinancement</h2>
+
+    <div class="definition-box">
+
+        <p>Deux modalités de calcul de la CAF sont employées :</p>
+
+        <div class="category exploitation">
+            <h3>1. La méthode additive</h3>
+            <p>
+                Elle permet de calculer la CAF à partir du résultat comptable
+                en réintégrant les charges non décaissables et en déduisant
+                les produits non encaissables ainsi que les produits de cession.
+            </p>
+            <div class="formule">
+                CAF = Résultat net + Dotations − Reprises − Produits de cessions + VNA des immobilisations cédées
+            </div>
+        </div>
+
+        <div class="category financier">
+            <h3>2. La méthode soustractive</h3>
+            <p>
+                Elle permet de calculer la CAF à partir de l’EBE ou de l’IBE
+                en tenant compte des autres produits et charges encaissables
+                ou décaissables.
+            </p>
+            <div class="formule">
+                CAF = EBE ou IBE + Produits encaissables − Charges décaissables
+            </div>
+        </div>
+
+    </div>
+
+    <div class="info">
+        <strong>NB :</strong>
+        <p>
+            Le plan comptable marocain a préconisé plutôt la première méthode :
+            la méthode additive.
+        </p>
+    </div>
+
+    <h2>D. Tableau de Capacité d’Autofinancement (CAF) - Autofinancement</h2>
+
+    <h3>a- Méthode additive</h3>
+
+    <table class="tfr-table">
+        <tr>
+            <th style="width:75%">Poste</th>
+            <th>Montant</th>
+        </tr>
+        <tr><td>Résultat net de l’exercice</td><td>(+) ou (-)</td></tr>
+        <tr><td>Dotations d’exploitation (1)</td><td>(+)</td></tr>
+        <tr><td>Dotations financières (1)</td><td>(+)</td></tr>
+        <tr><td>Dotations non courantes (1)</td><td>(+)</td></tr>
+        <tr><td>Reprises d’exploitation (1)</td><td>(-)</td></tr>
+        <tr><td>Reprises financières (1)</td><td>(-)</td></tr>
+        <tr><td>Reprises non courantes (1) (2)</td><td>(-)</td></tr>
+        <tr><td>Produits de cessions des immobilisations</td><td>(-)</td></tr>
+        <tr><td>Valeurs nettes d’amortissements des immobilisations cédées</td><td>(+)</td></tr>
+        <tr class="resultat"><td>CAF</td><td>=</td></tr>
+        <tr><td>Distribution des bénéfices</td><td>(-)</td></tr>
+        <tr class="total"><td>Autofinancement</td><td>=</td></tr>
+    </table>
+
+    <p class="table-note">
+        (1) Sauf les dotations et les reprises relatives aux actifs et passifs
+        circulants et à la trésorerie.
+    </p>
+
+    <p class="table-note">
+        (2) Y compris reprises sur subventions d’investissement.
+    </p>
+
+    <h3>b. Méthode soustractive</h3>
+
+    <table class="tfr-table">
+        <tr>
+            <th style="width:75%">Poste</th>
+            <th>Montant</th>
+        </tr>
+        <tr><td>EBE ou IBE</td><td>(+) ou (-)</td></tr>
+        <tr><td>Autres charges d’exploitation</td><td>(-)</td></tr>
+        <tr><td>Dotations d’exploitation des éléments circulants</td><td>(-)</td></tr>
+        <tr><td>Charges financières (1)</td><td>(-)</td></tr>
+        <tr><td>Charges non courantes (2)</td><td>(-)</td></tr>
+        <tr><td>Impôts sur les résultats</td><td>(-)</td></tr>
+        <tr><td>Autres produits d’exploitation</td><td>(+)</td></tr>
+        <tr><td>Reprises d’exploitation, transferts de charges des éléments circulants</td><td>(+)</td></tr>
+        <tr><td>Produits financiers (1)</td><td>(+)</td></tr>
+        <tr><td>Produits non courants (3)</td><td>(+)</td></tr>
+        <tr class="resultat"><td>CAF</td><td>=</td></tr>
+        <tr><td>Distribution des bénéfices</td><td>(-)</td></tr>
+        <tr class="total"><td>Autofinancement</td><td>=</td></tr>
+    </table>
+
+    <p class="table-note">
+        (1) Sauf les dotations et les reprises relatives à l’actif immobilisé
+        et au financement permanent.
+    </p>
+
+    <p class="table-note">
+        (2) Sauf les dotations et les reprises relatives à l’actif immobilisé
+        et au financement permanent et la valeur nette d’amortissements
+        des immobilisations cédées.
+    </p>
+
+    <p class="table-note">
+        (3) Sauf les dotations et les reprises relatives à l’actif immobilisé
+        et au financement permanent et les produits de cessions
+        des immobilisations.
+    </p>
+
+    <h2>E. Calcul de l’autofinancement</h2>
+
+    <div class="formule">
+        Autofinancement = CAF − Distribution des bénéfices
+    </div>
+
+    <div class="example">
+        <strong>Exemple :</strong>
+        <ul>
+            <li>CAF : 894 160 DH.</li>
+            <li>Dividendes distribués : 90 000 DH.</li>
+        </ul>
+        <p>Autofinancement = 894 160 − 90 000.</p>
+        <p><strong>Autofinancement = 804 160 DH.</strong></p>
+    </div>
+
+</section>
+
+<!-- SECTION 4 : EXERCICE -->
+
+<section id="evaluation">
+
+    <h2 class="definition-title">📝 Exercice d’évaluation (QCU)</h2>
+
+    <form id="quizForm">
+
+        <div class="q">
+            <p>1. L’ESG se compose de :</p>
+            <label><input type="radio" name="q1" value="0"> Un seul tableau</label><br>
+            <label><input type="radio" name="q1" value="1"> Deux tableaux : TFR et CAF-Autofinancement</label><br>
+            <label><input type="radio" name="q1" value="0"> Trois tableaux</label>
+        </div>
+
+        <div class="q">
+            <p>2. Le TFR permet principalement de :</p>
+            <label><input type="radio" name="q2" value="1"> Calculer les soldes intermédiaires de gestion</label><br>
+            <label><input type="radio" name="q2" value="0"> Calculer uniquement la trésorerie</label><br>
+            <label><input type="radio" name="q2" value="0"> Déterminer uniquement les dettes</label>
+        </div>
+
+        <div class="q">
+            <p>3. La marge brute est calculée principalement dans :</p>
+            <label><input type="radio" name="q3" value="0"> Les entreprises industrielles</label><br>
+            <label><input type="radio" name="q3" value="1"> Les entreprises de négoce</label><br>
+            <label><input type="radio" name="q3" value="0"> Les administrations publiques</label>
+        </div>
+
+        <div class="q">
+            <p>4. La production de l’exercice est égale à :</p>
+            <label><input type="radio" name="q4" value="1"> Ventes + Variation des stocks + Immobilisations produites</label><br>
+            <label><input type="radio" name="q4" value="0"> Achats − Ventes</label><br>
+            <label><input type="radio" name="q4" value="0"> Ventes − Charges financières</label>
+        </div>
+
+        <div class="q">
+            <p>5. La valeur ajoutée est égale à :</p>
+            <label><input type="radio" name="q5" value="0"> Marge brute − Production</label><br>
+            <label><input type="radio" name="q5" value="1"> Marge brute + Production − Consommation</label><br>
+            <label><input type="radio" name="q5" value="0"> EBE + Impôts</label>
+        </div>
+
+        <div class="q">
+            <p>6. L’EBE est égal à :</p>
+            <label><input type="radio" name="q6" value="1"> VA + Subventions − Impôts et taxes − Charges de personnel</label><br>
+            <label><input type="radio" name="q6" value="0"> VA − Résultat financier</label><br>
+            <label><input type="radio" name="q6" value="0"> Produits financiers − Charges financières</label>
+        </div>
+
+        <div class="q">
+            <p>7. Le résultat courant est égal à :</p>
+            <label><input type="radio" name="q7" value="0"> Résultat net + CAF</label><br>
+            <label><input type="radio" name="q7" value="1"> Résultat d’exploitation + Résultat financier</label><br>
+            <label><input type="radio" name="q7" value="0"> Résultat non courant − Impôts</label>
+        </div>
+
+        <div class="q">
+            <p>8. La CAF représente :</p>
+            <label><input type="radio" name="q8" value="1"> La trésorerie potentielle générée par l’activité</label><br>
+            <label><input type="radio" name="q8" value="0"> Le montant des dettes bancaires</label><br>
+            <label><input type="radio" name="q8" value="0"> Le montant des immobilisations</label>
+        </div>
+
+        <div class="q">
+            <p>9. La méthode additive de calcul de la CAF part de :</p>
+            <label><input type="radio" name="q9" value="0"> La valeur ajoutée</label><br>
+            <label><input type="radio" name="q9" value="0"> L’EBE</label><br>
+            <label><input type="radio" name="q9" value="1"> Le résultat net de l’exercice</label>
+        </div>
+
+        <div class="q">
+            <p>10. L’autofinancement est égal à :</p>
+            <label><input type="radio" name="q10" value="1"> CAF − Distribution des bénéfices</label><br>
+            <label><input type="radio" name="q10" value="0"> CAF + Distribution des bénéfices</label><br>
+            <label><input type="radio" name="q10" value="0"> Résultat net − Charges financières</label>
+        </div>
+
+        <button type="button" onclick="corrigerQuiz()">Corriger</button>
+        <button type="button" onclick="reinitialiserQuiz()">Réinitialiser</button>
+
+    </form>
+
+    <h3 id="resultat"></h3>
+
+</section>
+
+<!-- PIED DE PAGE AVEC NAVIGATION DES DIAPOSITIVES -->
+
+<footer>
+
+    <div class="slide-navigation" id="slideNavigation">
+
+        <button type="button" id="btnDiapoPrecedente">
+            ← Diapo précédente
+        </button>
+
+        <span class="slide-counter" id="compteurDiapo">
+            Diapo 1 / 1
+        </span>
+
+        <button type="button" id="btnDiapoSuivante">
+            Diapo suivante →
+        </button>
+
+    </div>
+
+    <div class="footer-actions">
+
+        <button
+            type="button"
+            class="btnFooter btnPrecedent"
+            id="btnSectionPrecedente"
+            onclick="naviguerSection(-1)">
+            ← Section précédente
+        </button>
+
+        <button
+            type="button"
+            class="btnFooter btnSuivant"
+            id="btnSectionSuivante"
+            onclick="naviguerSection(1)">
+            Section suivante →
+        </button>
+
+        <button
+            type="button"
+            class="btnFooter btnRetourMenu"
+            id="btnRetourMenu"
+            onclick="retourMenu()">
+            ↑ Retour au menu
+        </button>
+
+    </div>
+
+</footer>
+
+<script>
+
+/* MENUS DÉROULANTS */
+
+function positionDropdown(button,menu){
+
+    const rect=button.getBoundingClientRect();
+    const marge=8;
+
+    menu.style.display="block";
+    menu.style.position="fixed";
+    menu.style.maxWidth=(window.innerWidth-16)+"px";
+    menu.style.maxHeight=(window.innerHeight-16)+"px";
+    menu.style.top="0";
+    menu.style.bottom="auto";
+
+    const hauteurMenu=menu.scrollHeight;
+    const espaceBas=window.innerHeight-rect.bottom-marge;
+    const espaceHaut=rect.top-marge;
+
+    const ouvrirEnBas=
+        hauteurMenu<=espaceBas || espaceBas>=espaceHaut;
+
+    let hauteurDisponible;
+
+    if(ouvrirEnBas){
+
+        menu.style.top=(rect.bottom+4)+"px";
+        menu.style.bottom="auto";
+        hauteurDisponible=espaceBas-4;
+
+    }else{
+
+        menu.style.bottom=(window.innerHeight-rect.top+4)+"px";
+        menu.style.top="auto";
+        hauteurDisponible=espaceHaut-4;
+    }
+
+    menu.style.maxHeight=Math.max(100,hauteurDisponible)+"px";
+    menu.style.width="auto";
+
+    const largeur=Math.min(
+        Math.max(menu.offsetWidth,230),
+        window.innerWidth-16
+    );
+
+    menu.style.width=largeur+"px";
+
+    let positionGauche=rect.left;
+
+    if(positionGauche+largeur>window.innerWidth-marge){
+        positionGauche=window.innerWidth-largeur-marge;
+    }
+
+    if(positionGauche<marge){
+        positionGauche=marge;
+    }
+
+    menu.style.left=positionGauche+"px";
+}
+
+function toggleDropdown(button){
+
+    const currentMenu=
+        button.parentElement.querySelector(".dropdown-content");
+
+    const isOpen=currentMenu.style.display==="block";
+
+    fermerTousLesMenus();
+
+    if(!isOpen){
+        positionDropdown(button,currentMenu);
+        button.setAttribute("aria-expanded","true");
+    }
+}
+
+function fermerTousLesMenus(){
+
+    document.querySelectorAll(".dropdown-content").forEach(menu=>{
+        menu.style.display="none";
+        menu.style.top="auto";
+        menu.style.bottom="auto";
+    });
+
+    document.querySelectorAll(".dropdown button").forEach(button=>{
+        button.setAttribute("aria-expanded","false");
+    });
+}
+
+document.addEventListener("click",function(event){
+
+    if(!event.target.closest(".dropdown")){
+        fermerTousLesMenus();
+    }
+});
+
+function repositionnerMenus(){
+
+    document.querySelectorAll(".dropdown").forEach(dropdown=>{
+
+        const button=dropdown.querySelector("button");
+        const menu=dropdown.querySelector(".dropdown-content");
+
+        if(button && menu && menu.style.display==="block"){
+            positionDropdown(button,menu);
+        }
+    });
+}
+
+window.addEventListener("resize",repositionnerMenus);
+window.addEventListener("scroll",repositionnerMenus,true);
+
+/* MODE DIAPOSITIVES AUTOMATIQUES */
+
+function zoomImportant(){
+
+    return (
+        window.screen.width>=1000 &&
+        window.innerWidth<=window.screen.width*0.62
+    );
+}
+
+let currentSlides=[];
+let currentSlideIndex=0;
+let currentSlideSection=null;
+let slideMode=false;
+let resizeTimer=null;
+
+const QUIZ_SECTION_ID="evaluation";
+
+const slideNavigation=document.getElementById("slideNavigation");
+const btnDiapoPrecedente=document.getElementById("btnDiapoPrecedente");
+const btnDiapoSuivante=document.getElementById("btnDiapoSuivante");
+const compteurDiapo=document.getElementById("compteurDiapo");
+
+/* MÉMORISER LE CONTENU ORIGINAL */
+
+const originalSectionContent=new Map();
+
+function memoriserContenu(section){
+
+    if(!originalSectionContent.has(section.id)){
+
+        originalSectionContent.set(
+            section.id,
+            Array.from(section.childNodes)
+        );
+    }
+}
+
+function restaurerContenuOriginal(section){
+
+    if(!section || !originalSectionContent.has(section.id)){
+        return;
+    }
+
+    const contenuOriginal=originalSectionContent.get(section.id);
+
+    section.replaceChildren(...contenuOriginal);
+}
+
+/* HAUTEUR DISPONIBLE */
+
+function hauteurDisponibleDiapo(){
+
+    const hauteurFooter=document.querySelector("footer")?.offsetHeight || 38;
+
+    return Math.max(
+        180,
+        window.innerHeight-hauteurFooter-35
+    );
+}
+
+/* IDENTIFIER LES TITRES */
+
+function estTitreContenu(node){
+
+    if(node.nodeType!==Node.ELEMENT_NODE){
+        return false;
+    }
+
+    return node.matches(
+        "h2,h3,h4,.definition-title,.sous-titre,.table-title"
+    );
+}
+
+/* CONSTRUIRE LES GROUPES */
+
+function construireGroupes(nodes){
+
+    const groupes=[];
+    let groupeActuel=[];
+
+    nodes.forEach(node=>{
+
+        if(
+            node.nodeType===Node.TEXT_NODE &&
+            !node.textContent.trim()
+        ){
+            return;
+        }
+
+        if(estTitreContenu(node) && groupeActuel.length){
+
+            groupes.push(groupeActuel);
+            groupeActuel=[];
+        }
+
+        groupeActuel.push(node);
+    });
+
+    if(groupeActuel.length){
+        groupes.push(groupeActuel);
+    }
+
+    return groupes;
+}
+
+/* CRÉER UNE DIAPOSITIVE */
+
+function creerSlide(section){
+
+    const slide=document.createElement("div");
+
+    slide.className="content-slide";
+
+    section.appendChild(slide);
+
+    currentSlides.push(slide);
+
+    return slide;
+}
+
+/* MESURER UN GROUPE DE CONTENU */
+
+function mesurerGroupe(groupe,largeur,section){
+
+    const mesure=document.createElement("div");
+
+    mesure.className="content-slide slide-measure";
+
+    mesure.style.width=Math.max(300,largeur)+"px";
+    mesure.style.maxWidth="none";
+    mesure.style.height="auto";
+    mesure.style.minHeight="0";
+    mesure.style.maxHeight="none";
+    mesure.style.overflow="visible";
+    mesure.style.display="block";
+    mesure.style.visibility="hidden";
+    mesure.style.position="fixed";
+    mesure.style.left="-100000px";
+    mesure.style.top="0";
+    mesure.style.padding="2px 0 8px";
+    mesure.style.boxSizing="border-box";
+
+    groupe.forEach(node=>{
+        mesure.appendChild(node.cloneNode(true));
+    });
+
+    document.body.appendChild(mesure);
+
+    const hauteur=Math.ceil(
+        Math.max(
+            mesure.scrollHeight,
+            mesure.getBoundingClientRect().height
+        )
+    );
+
+    mesure.remove();
+
+    return hauteur;
+}
+
+/* DIAPOSITIVES DU QCU */
+
+function construireDiapositivesQuiz(section){
+
+    const form=section.querySelector("#quizForm");
+
+    currentSlides=[];
+
+    if(!form){
+        return;
+    }
+
+    const questions=Array.from(
+        form.querySelectorAll(":scope > .q")
+    );
+
+    const hauteurMax=hauteurDisponibleDiapo();
+    const largeur=Math.max(300,section.clientWidth-50);
+
+    const groupes=[];
+    let groupeActuel=[];
+
+    questions.forEach(question=>{
+
+        const essai=[...groupeActuel,question];
+
+        const hauteur=mesurerGroupe(
+            essai,
+            largeur,
+            section
+        );
+
+        if(
+            hauteur>hauteurMax &&
+            groupeActuel.length>0
+        ){
+
+            groupes.push(groupeActuel);
+            groupeActuel=[question];
+
+        }else{
+
+            groupeActuel=essai;
+        }
+    });
+
+    if(groupeActuel.length){
+        groupes.push(groupeActuel);
+    }
+
+    currentSlides=groupes;
+
+    questions.forEach(question=>{
+        question.style.display="";
+    });
+
+    form.querySelectorAll(":scope > button").forEach(button=>{
+        button.style.display="";
+    });
+
+    const resultat=section.querySelector(":scope > #resultat");
+
+    if(resultat){
+        resultat.style.display="";
+    }
+}
+
+/* CRÉER LES DIAPOSITIVES D'UNE SECTION */
+
+function creerDiapositives(section){
+
+    if(!section)return;
+
+    currentSlides=[];
+    currentSlideIndex=0;
+
+    if(section.id===QUIZ_SECTION_ID){
+
+        construireDiapositivesQuiz(section);
+        afficherDiapositive(0);
+
+        return;
+    }
+
+    restaurerContenuOriginal(section);
+    memoriserContenu(section);
+
+    const nodes=Array.from(section.childNodes);
+
+    /* REPÉRER LE PREMIER TITRE PRINCIPAL */
+
+    let titrePrincipal=null;
+
+    const premierNodeUtile=nodes.find(node=>{
+
+        return !(
+            node.nodeType===Node.TEXT_NODE &&
+            !node.textContent.trim()
+        );
+    });
+
+    if(
+        premierNodeUtile &&
+        premierNodeUtile.nodeType===Node.ELEMENT_NODE &&
+        premierNodeUtile.classList.contains("definition-title")
+    ){
+
+        titrePrincipal=premierNodeUtile;
+    }
+
+    section.replaceChildren();
+
+    const hauteurMax=hauteurDisponibleDiapo();
+
+    const largeur=Math.max(
+        300,
+        section.clientWidth-50
+    );
+
+    /* DIAPOSITIVE 1 : TITRE PRINCIPAL SEUL */
+
+    if(titrePrincipal){
+
+        const slideTitre=creerSlide(section);
+
+        slideTitre.classList.add("title-only-slide");
+
+        slideTitre.appendChild(titrePrincipal);
+    }
+
+    /* EXCLURE LE TITRE PRINCIPAL DES DIAPOSITIVES SUIVANTES */
+
+    const nodesContenu=nodes.filter(node=>{
+
+        if(node===titrePrincipal){
+            return false;
+        }
+
+        if(
+            node.nodeType===Node.TEXT_NODE &&
+            !node.textContent.trim()
+        ){
+            return false;
+        }
+
+        return true;
+    });
+
+    const groupes=construireGroupes(nodesContenu);
+
+    let slide=null;
+    let hauteurUtilisee=0;
+
+    groupes.forEach(groupe=>{
+
+        const hauteurGroupe=mesurerGroupe(
+            groupe,
+            largeur,
+            section
+        );
+
+        if(
+            !slide ||
+            (
+                hauteurUtilisee>0 &&
+                hauteurUtilisee+hauteurGroupe+12>hauteurMax
+            )
+        ){
+
+            slide=creerSlide(section);
+            hauteurUtilisee=0;
+        }
+
+        groupe.forEach(node=>{
+            slide.appendChild(node);
+        });
+
+        hauteurUtilisee+=hauteurGroupe+12;
+
+    });
+
+    if(currentSlides.length===0){
+        creerSlide(section);
+    }
+
+    afficherDiapositive(0);
+}
+
+/* COMPTEUR DES DIAPOSITIVES */
+
+function actualiserCompteurDiapo(){
+
+    const total=currentSlides.length;
+
+    if(total===0){
+
+        compteurDiapo.textContent="Aucune diapositive";
+        btnDiapoPrecedente.disabled=true;
+        btnDiapoSuivante.disabled=true;
+
+        return;
+    }
+
+    compteurDiapo.textContent=
+        " "+(currentSlideIndex+1)+" / "+total;
+
+    btnDiapoPrecedente.disabled=(currentSlideIndex===0);
+    btnDiapoSuivante.disabled=(currentSlideIndex===total-1);
+}
+
+/* AJUSTEMENT DU CONTENU */
+
+function ajusterContenuDiapositive(slide){
+
+    if(!slide)return;
+
+    slide.style.width="100%";
+    slide.style.maxWidth="100%";
+    slide.style.overflowX="hidden";
+    slide.style.overflowY="auto";
+
+    slide.querySelectorAll("*").forEach(element=>{
+
+        element.style.maxWidth="100%";
+        element.style.minWidth="0";
+        element.style.overflowWrap="anywhere";
+    });
+
+    slide.querySelectorAll("table").forEach(table=>{
+
+        table.style.width="100%";
+        table.style.maxWidth="100%";
+        table.style.tableLayout="fixed";
+    });
+
+    slide.querySelectorAll("td,th").forEach(cell=>{
+
+        cell.style.overflowWrap="anywhere";
+        cell.style.wordBreak="normal";
+    });
+}
+
+/* AFFICHER UNE DIAPOSITIVE */
+
+function afficherDiapositive(index){
+
+    if(!currentSlides.length){
+        actualiserCompteurDiapo();
+        return;
+    }
+
+    if(index<0 || index>=currentSlides.length){
+        return;
+    }
+
+    currentSlideIndex=index;
+
+    if(
+        currentSlideSection &&
+        currentSlideSection.id===QUIZ_SECTION_ID
+    ){
+
+        const form=currentSlideSection.querySelector("#quizForm");
+
+        if(!form)return;
+
+        const questions=Array.from(
+            form.querySelectorAll(":scope > .q")
+        );
+
+        const groupeActuel=currentSlides[index];
+
+        questions.forEach(question=>{
+
+            question.style.display=
+                groupeActuel.includes(question)
+                ?""
+                :"none";
+        });
+
+        const derniereDiapositive=
+            index===currentSlides.length-1;
+
+        form.querySelectorAll(":scope > button").forEach(button=>{
+
+            button.style.display=
+                derniereDiapositive
+                ?""
+                :"none";
+        });
+
+        const resultat=currentSlideSection.querySelector(
+            ":scope > #resultat"
+        );
+
+        if(resultat){
+
+            resultat.style.display=
+                derniereDiapositive
+                ?""
+                :"none";
+        }
+
+    }else{
+
+        currentSlides.forEach((slide,i)=>{
+
+            slide.classList.toggle(
+                "active-slide",
+                i===index
+            );
+
+            if(i===index){
+                ajusterContenuDiapositive(slide);
+            }
+        });
+    }
+
+    actualiserCompteurDiapo();
+
+    window.scrollTo({
+        top:0,
+        behavior:"auto"
+    });
+}
+
+/* NAVIGATION DIAPOSITIVES */
+
+function naviguerDiapositive(direction){
+
+    afficherDiapositive(currentSlideIndex+direction);
+}
+
+btnDiapoPrecedente.addEventListener("click",function(){
+    naviguerDiapositive(-1);
+});
+
+btnDiapoSuivante.addEventListener("click",function(){
+    naviguerDiapositive(1);
+});
+
+/* ACTIVER LE MODE DIAPOSITIVES */
+
+function activerModeDiapositives(section){
+
+    if(!section)return;
+
+    if(
+        slideMode &&
+        currentSlideSection===section
+    ){
+        return;
+    }
+
+    if(currentSlideSection && currentSlideSection!==section){
+        desactiverModeDiapositives(currentSlideSection);
+    }
+
+    currentSlideSection=section;
+
+    document.body.classList.add("slides-mode");
+
+    slideNavigation.style.display="flex";
+
+    slideMode=true;
+
+    creerDiapositives(section);
+}
+
+/* DÉSACTIVER LE MODE DIAPOSITIVES */
+
+function desactiverModeDiapositives(section){
+
+    if(!section){
+        section=currentSlideSection;
+    }
+
+    if(section){
+
+        if(section.id===QUIZ_SECTION_ID){
+
+            const form=section.querySelector("#quizForm");
+
+            if(form){
+
+                form.querySelectorAll(".q").forEach(question=>{
+                    question.style.display="";
+                });
+
+                form.querySelectorAll("button").forEach(button=>{
+                    button.style.display="";
+                });
+            }
+
+            const resultat=section.querySelector("#resultat");
+
+            if(resultat){
+                resultat.style.display="";
+            }
+
+        }else{
+
+            restaurerContenuOriginal(section);
+        }
+    }
+
+    document.body.classList.remove("slides-mode");
+
+    slideNavigation.style.display="none";
+
+    currentSlides=[];
+    currentSlideIndex=0;
+    currentSlideSection=null;
+
+    slideMode=false;
+}
+
+/* ACTUALISER L'AFFICHAGE */
+
+function actualiserAffichageSection(){
+
+    const section=document.querySelector(
+        "body > section.active"
+    );
+
+    if(!section)return;
+
+    if(zoomImportant()){
+
+        activerModeDiapositives(section);
+
+    }else if(slideMode){
+
+        desactiverModeDiapositives(section);
+    }
+}
+
+/* NAVIGATION ENTRE LES SECTIONS */
+
+const sectionIds=[
+    "introduction",
+    "tfr",
+    "caf",
+    "evaluation"
+];
+
+let currentSectionIndex=-1;
+
+/* ACTUALISER LES BOUTONS DU PIED DE PAGE */
+
+function actualiserBoutonsNavigation(){
+
+    const precedent=document.getElementById(
+        "btnSectionPrecedente"
+    );
+
+    const suivant=document.getElementById(
+        "btnSectionSuivante"
+    );
+
+    if(currentSectionIndex===-1){
+        precedent.classList.remove("visible");
+        suivant.classList.remove("visible");
+        return;
+    }
+
+    precedent.disabled=(currentSectionIndex===0);
+
+    suivant.disabled=(
+        currentSectionIndex===sectionIds.length-1
+    );
+}
+
+/* AFFICHER UNE SECTION */
+
+function showSection(id,button){
+
+    const nouvelIndex=sectionIds.indexOf(id);
+    const current=document.getElementById(id);
+
+    if(!current || nouvelIndex===-1){
+        console.warn("Section introuvable :",id);
+        return;
+    }
+
+    if(slideMode && currentSlideSection){
+        desactiverModeDiapositives(currentSlideSection);
+    }
+
+    document.body.classList.remove("slides-mode");
+
+    slideNavigation.style.display="none";
+
+    currentSlides=[];
+    currentSlideIndex=0;
+    currentSlideSection=null;
+    slideMode=false;
+
+    document.querySelectorAll("body > section").forEach(section=>{
+
+        section.classList.remove(
+            "active",
+            "animationSection"
+        );
+    });
+
+    document.querySelectorAll("nav button").forEach(btn=>{
+
+        btn.classList.remove("btnActive");
+        btn.removeAttribute("aria-pressed");
+    });
+
+    fermerTousLesMenus();
+
+    currentSectionIndex=nouvelIndex;
+
+    document.body.classList.add("section-open");
+
+    current.classList.add(
+        "active",
+        "animationSection"
+    );
+
+    document.getElementById("btnRetourMenu")
+        .classList.add("visible");
+
+    document.getElementById("btnSectionPrecedente")
+        .classList.add("visible");
+
+    document.getElementById("btnSectionSuivante")
+        .classList.add("visible");
+
+    actualiserBoutonsNavigation();
+
+    if(!button){
+        button=document.querySelectorAll("nav button")[nouvelIndex];
+    }
+
+    if(button){
+        button.classList.add("btnActive");
+        button.setAttribute("aria-pressed","true");
+    }
+
+    window.scrollTo({
+        top:0,
+        behavior:"auto"
+    });
+
+    requestAnimationFrame(()=>{
+
+        actualiserAffichageSection();
+
+    });
+}
+
+/* SECTION PRÉCÉDENTE / SUIVANTE */
+
+function naviguerSection(direction){
+
+    const nouvelIndex=currentSectionIndex+direction;
+
+    if(
+        nouvelIndex<0 ||
+        nouvelIndex>=sectionIds.length
+    ){
+        return;
+    }
+
+    const nouvelId=sectionIds[nouvelIndex];
+
+    const boutonsMenu=Array.from(
+        document.querySelectorAll("nav button")
+    );
+
+    const boutonCorrespondant=boutonsMenu[nouvelIndex];
+
+    showSection(nouvelId,boutonCorrespondant);
+}
+
+/* RETOUR AU MENU */
+
+function retourMenu(){
+
+    if(slideMode && currentSlideSection){
+        desactiverModeDiapositives(currentSlideSection);
+    }
+
+    document.body.classList.remove("slides-mode");
+
+    slideNavigation.style.display="none";
+
+    currentSlides=[];
+    currentSlideIndex=0;
+    currentSlideSection=null;
+    slideMode=false;
+
+    document.querySelectorAll("body > section").forEach(section=>{
+
+        section.classList.remove(
+            "active",
+            "animationSection"
+        );
+    });
+
+    document.getElementById("btnRetourMenu")
+        .classList.remove("visible");
+
+    document.getElementById("btnSectionPrecedente")
+        .classList.remove("visible");
+
+    document.getElementById("btnSectionSuivante")
+        .classList.remove("visible");
+
+    currentSectionIndex=-1;
+
+    document.body.classList.remove("section-open");
+
+    requestAnimationFrame(()=>{
+
+        const menu=document.querySelector("nav");
+
+        if(menu){
+
+            const position=
+                menu.getBoundingClientRect().top+
+                window.scrollY-12;
+
+            window.scrollTo({
+                top:Math.max(0,position),
+                behavior:"smooth"
+            });
+        }
+    });
+}
+
+/* CORRECTION DU QCU */
+
+function corrigerQuiz(){
+
+    let score=0;
+
+    for(let i=1;i<=10;i++){
+
+        const answer=document.querySelector(
+            'input[name="q'+i+'"]:checked'
+        );
+
+        if(answer && answer.value==="1"){
+            score++;
+        }
+    }
+
+    const result=score>=9
+        ?"Excellent 👍"
+        :score>=6
+        ?"Bon travail 👏"
+        :score>=4
+        ?"Niveau moyen ⚠️"
+        :"À revoir ❌";
+
+    document.getElementById("resultat").textContent=
+        "Score : "+score+"/10 — "+result;
+}
+
+/* RÉINITIALISATION DU QCU */
+
+function reinitialiserQuiz(){
+
+    const form=document.getElementById("quizForm");
+
+    if(!form)return;
+
+    form.querySelectorAll('input[type="radio"]').forEach(input=>{
+        input.checked=false;
+    });
+
+    const resultat=document.getElementById("resultat");
+
+    if(resultat){
+        resultat.textContent="";
+    }
+}
+
+/* ADAPTATION AU REDIMENSIONNEMENT / ZOOM */
+
+window.addEventListener("resize",function(){
+
+    clearTimeout(resizeTimer);
+
+    resizeTimer=setTimeout(()=>{
+
+        const section=document.querySelector(
+            "body > section.active"
+        );
+
+        if(!section)return;
+
+        if(zoomImportant()){
+
+            if(
+                !slideMode ||
+                currentSlideSection!==section
+            ){
+
+                activerModeDiapositives(section);
+
+            }else{
+
+                const ancienneIndex=currentSlideIndex;
+
+                if(section.id===QUIZ_SECTION_ID){
+
+                    construireDiapositivesQuiz(section);
+
+                    if(currentSlides.length>0){
+
+                        afficherDiapositive(
+                            Math.min(
+                                ancienneIndex,
+                                currentSlides.length-1
+                            )
+                        );
+                    }
+
+                }else{
+
+                    creerDiapositives(section);
+
+                    if(currentSlides.length>0){
+
+                        afficherDiapositive(
+                            Math.min(
+                                ancienneIndex,
+                                currentSlides.length-1
+                            )
+                        );
+                    }
+                }
+            }
+
+        }else if(slideMode){
+
+            desactiverModeDiapositives(section);
+        }
+
+    },180);
+
+});
+
+/* NAVIGATION AU CLAVIER */
+
+document.addEventListener("keydown",function(event){
+
+    if(!slideMode)return;
+
+    const element=document.activeElement;
+
+    if(
+        element &&
+        (
+            element.tagName==="INPUT" ||
+            element.tagName==="TEXTAREA" ||
+            element.tagName==="SELECT" ||
+            element.isContentEditable
+        )
+    ){
+        return;
+    }
+
+    if(
+        event.key==="ArrowRight" ||
+        event.key==="PageDown"
+    ){
+
+        event.preventDefault();
+        naviguerDiapositive(1);
+    }
+
+    if(
+        event.key==="ArrowLeft" ||
+        event.key==="PageUp"
+    ){
+
+        event.preventDefault();
+        naviguerDiapositive(-1);
+    }
+
+});
+
+/* INITIALISATION */
+
+document.addEventListener("DOMContentLoaded",function(){
+
+    slideNavigation.style.display="none";
+
+    document.body.classList.remove(
+        "slides-mode",
+        "section-open"
+    );
+
+    document.querySelectorAll("body > section").forEach(section=>{
+
+        section.classList.remove(
+            "active",
+            "animationSection"
+        );
+    });
+
+    document.getElementById("btnRetourMenu")
+        .classList.remove("visible");
+
+    document.getElementById("btnSectionPrecedente")
+        .classList.remove("visible");
+
+    document.getElementById("btnSectionSuivante")
+        .classList.remove("visible");
+
+    currentSectionIndex=-1;
+
+});
+
+</script>
+
+</body>
+</html>
